@@ -99,6 +99,19 @@ $ npm run start:dev
 npm run test:load -- -o before.json
 ```
 
+## Environment variables
+
+Configuration is supplied via `.env` at the repo root. It is **not** listed in `.gitignore`, so it can be committed to make local setup and test review straightforward. For a real deployment, replace placeholder values with proper secrets and avoid committing production credentials.
+
+Typical entries:
+
+| Variable | Purpose |
+|----------|---------|
+| `POSTGRES_*` | Credentials and database name for the Docker Postgres service (see `docker-compose.yml`). |
+| `DATABASE_URL` | Connection string for Prisma; must match the running database. |
+| `JWT_SECRET` | Secret key for signing employee JWTs (use a long random value outside of demos). |
+| `JWT_EXPIRES_IN` | Optional token lifetime (e.g. `7d`, `1h`); wired when login is implemented. |
+
 ## Running the app
 
 ```bash
