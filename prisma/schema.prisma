@@ -55,6 +55,7 @@ model Employee {
   Phone          String?    @db.VarChar(24)
   Fax            String?    @db.VarChar(24)
   Email          String?    @db.VarChar(60)
+  PasswordHash   String     @db.VarChar(255)
   Employee       Employee?  @relation("EmployeeToEmployee_ReportsTo", fields: [ReportsTo], references: [EmployeeId], onDelete: NoAction, onUpdate: NoAction, map: "FK_EmployeeReportsTo")
   Customer       Customer[]
   other_Employee Employee[] @relation("EmployeeToEmployee_ReportsTo")

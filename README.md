@@ -67,6 +67,8 @@ $ npx prisma db pull
 $ npx prisma generate
 ```
 
+If `prisma db pull` fails against your Postgres version, update `prisma/schema.prisma` to match the applied SQL migrations, then run `npx prisma generate`.
+
 ## Installation
 
 Please read these instructions carefully.
@@ -111,6 +113,8 @@ Typical entries:
 | `DATABASE_URL` | Connection string for Prisma; must match the running database. |
 | `JWT_SECRET` | Secret key for signing employee JWTs (use a long random value outside of demos). |
 | `JWT_EXPIRES_IN` | Optional token lifetime (e.g. `7d`, `1h`); wired when login is implemented. |
+
+After running `db-migrate up` for the employee password migration, rows already present in `Employee` from the seed dump use the default password **`Default1!`** (documented in the migration SQL). New employees created via signup will use the password they choose.
 
 ## Running the app
 
