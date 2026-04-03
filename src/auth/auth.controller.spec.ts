@@ -13,6 +13,8 @@ describe('AuthController', () => {
     lastName: 'Doe',
   };
 
+  const loginResult = { accessToken: 'jwt' };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AuthController],
@@ -21,6 +23,7 @@ describe('AuthController', () => {
         if (token === AuthService) {
           return {
             signup: jest.fn().mockResolvedValue(signupResult),
+            login: jest.fn().mockResolvedValue(loginResult),
           };
         }
       })
@@ -38,5 +41,11 @@ describe('AuthController', () => {
     };
 
     await expect(controller.signup(dto)).resolves.toEqual(signupResult);
+  });
+
+  it('returns accessToken from AuthService on login', async () => {
+    await expect(
+      controller.login({ email: 'a@b.com', password: 'x' }),
+    ).resolves.toEqual(loginResult);
   });
 });

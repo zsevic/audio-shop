@@ -1,4 +1,5 @@
 import { ConflictException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as bcrypt from 'bcrypt';
 
@@ -8,6 +9,7 @@ import { SignupDto } from './dto/signup.dto';
 
 jest.mock('bcrypt', () => ({
   hash: jest.fn().mockResolvedValue('$2b$10$hashed'),
+  compare: jest.fn(),
 }));
 
 const prismaMock = {
@@ -15,6 +17,10 @@ const prismaMock = {
     findFirst: jest.fn(),
     create: jest.fn(),
   },
+};
+
+const jwtMock = {
+  signAsync: jest.fn().mockResolvedValue('mock.jwt.token'),
 };
 
 describe('AuthService', () => {
@@ -29,10 +35,12 @@ describe('AuthService', () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    jwtMock.signAsync.mockResolvedValue('mock.jwt.token');
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AuthService,
         { provide: PrismaService, useValue: prismaMock },
+        { provide: JwtService, useValue: jwtMock },
       ],
     }).compile();
 
