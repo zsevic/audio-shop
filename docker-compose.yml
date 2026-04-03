@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   postgres:
-    image: "postgres:13.3"
+    image: "postgres:18.1"
     container_name: povio-assignment-db
     ports:
       - "5432:5432"
