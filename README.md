@@ -132,6 +132,8 @@ $ npm run start:dev
 $ npm run start:prod
 ```
 
+OpenAPI (Swagger UI) is served at **`http://localhost:3000/api`** while the app is running.
+
 ## Test
 
 ```bash
