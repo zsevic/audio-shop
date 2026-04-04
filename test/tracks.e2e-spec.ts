@@ -21,11 +21,18 @@ describe('Tracks (e2e)', () => {
     await app.close();
   });
 
-  it('GET /tracks returns 401 without Authorization', () => {
+  it('GET /tracks returns 401 without Authorization header', () => {
     return request(app.getHttpServer()).get('/tracks').expect(401);
   });
 
-  it('GET /tracks returns 200 and a list when Bearer token is valid', async () => {
+  it('GET /tracks returns 401 with invalid Bearer token', () => {
+    return request(app.getHttpServer())
+      .get('/tracks')
+      .set('Authorization', 'Bearer not-a-real-jwt')
+      .expect(401);
+  });
+
+  it('GET /tracks returns 200 and a non-empty array with valid Bearer token', async () => {
     const email = `tracks-${Date.now()}@example.com`;
     const password = 'Str0ng!';
     const server = app.getHttpServer();
@@ -54,6 +61,8 @@ describe('Tracks (e2e)', () => {
       .expect((res) => {
         expect(Array.isArray(res.body)).toBe(true);
         expect(res.body.length).toBeGreaterThan(0);
+        expect(res.body[0]).toHaveProperty('TrackId');
+        expect(res.body[0]).toHaveProperty('Name');
       });
   });
 });

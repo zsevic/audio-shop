@@ -13,6 +13,7 @@ describe('TracksService', () => {
   };
 
   beforeEach(async () => {
+    jest.clearAllMocks();
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         TracksService,
@@ -23,11 +24,12 @@ describe('TracksService', () => {
     service = module.get(TracksService);
   });
 
-  it('returns tracks from Prisma ordered by TrackId', async () => {
-    const rows = [{ TrackId: 1, Name: 't' } as any];
+  it('findAll returns tracks from Prisma ordered by TrackId ascending', async () => {
+    const rows = [{ TrackId: 1, Name: 'Test' }];
     prismaMock.track.findMany.mockResolvedValue(rows);
 
-    await expect(service.findAll()).resolves.toBe(rows);
+    await expect(service.findAll()).resolves.toEqual(rows);
+    expect(prismaMock.track.findMany).toHaveBeenCalledTimes(1);
     expect(prismaMock.track.findMany).toHaveBeenCalledWith({
       orderBy: { TrackId: 'asc' },
     });
