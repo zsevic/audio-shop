@@ -132,7 +132,7 @@ $ npm run start:dev
 $ npm run start:prod
 ```
 
-OpenAPI (Swagger UI) is served at **`http://localhost:3000/api`** while the app is running. Use **`POST /auth/login`** to obtain a JWT, then **Authorize** in Swagger with `Bearer <accessToken>` for protected routes.
+OpenAPI (Swagger UI) is served at **`http://localhost:3000/api`** while the app is running. Use **`POST /auth/login`** to obtain a JWT, then **Authorize** in Swagger with `Bearer <accessToken>`. Protected routes include **`GET /tracks`** (list all tracks).
 
 ## Test
 
