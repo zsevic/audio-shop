@@ -2,12 +2,14 @@ import { Controller, Get, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import {
   ApiBearerAuth,
+  ApiOkResponse,
   ApiOperation,
-  ApiResponse,
   ApiTags,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { Track } from '@prisma/client';
 
+import { TrackResponseDto } from './dto/track-response.dto';
 import { TracksService } from './tracks.service';
 
 @ApiTags('tracks')
@@ -22,8 +24,12 @@ export class TracksController {
     summary: 'List all tracks',
     description: 'Requires a valid employee JWT (Bearer).',
   })
-  @ApiResponse({ status: 200, description: 'All tracks from the catalog' })
-  @ApiResponse({ status: 401, description: 'Missing or invalid JWT' })
+  @ApiOkResponse({
+    description: 'All tracks from the catalog',
+    type: TrackResponseDto,
+    isArray: true,
+  })
+  @ApiUnauthorizedResponse({ description: 'Missing or invalid JWT' })
   findAll(): Promise<Track[]> {
     return this.tracksService.findAll();
   }

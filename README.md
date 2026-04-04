@@ -1,4 +1,4 @@
-# NodeJS Code Test
+﻿# NodeJS Code Test
 
 ## Description
 
@@ -115,6 +115,8 @@ Typical entries:
 | `JWT_EXPIRES_IN` | Optional token lifetime (e.g. `7d`, `1h`); wired when login is implemented. |
 
 After running `db-migrate up` for the employee password migration, rows already present in `Employee` from the seed dump use the default password **`Default1!`** (documented in the migration SQL). New employees created via signup will use the password they choose.
+
+Password complexity (minimum length, one uppercase letter, one special character) is enforced on **`POST /auth/signup`** when a password is first set. **`POST /auth/login`** accepts any non-empty password string and checks it against the stored bcrypt hash (including the seeded default for existing employees).
 
 ## Running the app
 
