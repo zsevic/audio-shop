@@ -33,7 +33,7 @@ describe('CustomerService', () => {
     expect(service).toBeDefined();
   });
 
-  it('should get customer tracks', async () => {
+  it('should get customer tracks from invoice lines', async () => {
     const track = {
       TrackId: 208,
       Name: 'Terra',
@@ -45,25 +45,16 @@ describe('CustomerService', () => {
       Bytes: 15889054,
       UnitPrice: 0.99,
     };
-    const result = [
-      {
-        Invoice: [
-          {
-            InvoiceLine: [
-              {
-                Track: {
-                  ...track,
-                },
-              },
-            ],
-          },
-        ],
-      },
-    ];
+    const lines = [{ Track: { ...track } }];
 
-    mockCtx.prisma.customer.findMany.mockResolvedValue(result as any);
+    mockCtx.prisma.invoiceLine.findMany.mockResolvedValue(lines as any);
 
     await expect(service.getCustomerTracks(1)).resolves.toEqual([track]);
+    expect(mockCtx.prisma.invoiceLine.findMany).toHaveBeenCalledWith({
+      where: { Invoice: { CustomerId: 1 } },
+      select: { Track: true },
+      orderBy: { InvoiceLineId: 'asc' },
+    });
   });
 
   it('should get customers pdf in Uint8Array', async () => {

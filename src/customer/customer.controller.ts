@@ -1,10 +1,16 @@
-import { Controller, Get, Param, Res } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Res,
+} from '@nestjs/common';
 import { Track } from '@prisma/client';
 import { Response } from 'express';
 
 import { CustomerService } from './customer.service';
 
-/* 
+/*
   You don't need to change anything here unless you opted for Level 2.
 */
 @Controller('customers')
@@ -12,8 +18,10 @@ export class CustomerController {
   constructor(private readonly customerService: CustomerService) {}
 
   @Get('/:id/tracks')
-  async getCustomerTracks(@Param('id') customerId: number): Promise<Track[]> {
-    return await this.customerService.getCustomerTracks(customerId);
+  async getCustomerTracks(
+    @Param('id', ParseIntPipe) customerId: number,
+  ): Promise<Track[]> {
+    return this.customerService.getCustomerTracks(customerId);
   }
 
   @Get('/pdf')

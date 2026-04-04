@@ -29,28 +29,20 @@ export class CustomerService {
   }
 
   async getCustomerTracks(customerId: number): Promise<Track[]> {
-    const result = await this.prismaService.customer.findMany({
+    const lines = await this.prismaService.invoiceLine.findMany({
       where: {
-        CustomerId: customerId,
-      },
-      select: {
         Invoice: {
-          select: {
-            InvoiceLine: {
-              select: {
-                Track: true,
-              },
-            },
-          },
+          CustomerId: customerId,
         },
       },
+      select: {
+        Track: true,
+      },
+      orderBy: {
+        InvoiceLineId: 'asc',
+      },
     });
-    if (!result.length) {
-      return [];
-    }
-    return result[0].Invoice.map((i) => i.InvoiceLine)
-      .flat()
-      .map((t) => t.Track);
+    return lines.map((line) => line.Track);
   }
 
   async getCustomersPdf(): Promise<Uint8Array> {
