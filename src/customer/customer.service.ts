@@ -6,7 +6,7 @@ import fontKit from '@pdf-lib/fontkit';
 
 import { PrismaService } from '../prisma.service';
 
-/* 
+/*
   You don't need to change anything here unless you opted for Level 2.
 */
 
@@ -14,6 +14,9 @@ import { PrismaService } from '../prisma.service';
 export class CustomerService {
   robotoFont: Buffer;
   customerList: Customer[];
+
+  private cachedPdf: Uint8Array | null = null;
+  private pdfBuildInFlight: Promise<Uint8Array> | null = null;
 
   constructor(private readonly prismaService: PrismaService) {
     this.robotoFont = fs.readFileSync(`${process.cwd()}/Roboto-Regular.ttf`);
@@ -50,7 +53,24 @@ export class CustomerService {
       .map((t) => t.Track);
   }
 
-  async getCustomersPdf() {
+  async getCustomersPdf(): Promise<Uint8Array> {
+    if (this.cachedPdf) {
+      return this.cachedPdf;
+    }
+    if (!this.pdfBuildInFlight) {
+      this.pdfBuildInFlight = this.buildCustomersPdf()
+        .then((bytes) => {
+          this.cachedPdf = bytes;
+          return bytes;
+        })
+        .finally(() => {
+          this.pdfBuildInFlight = null;
+        });
+    }
+    return this.pdfBuildInFlight;
+  }
+
+  private async buildCustomersPdf(): Promise<Uint8Array> {
     const pdfDoc = await PDFDocument.create();
     pdfDoc.registerFontkit(fontKit);
 
@@ -67,6 +87,6 @@ export class CustomerService {
       });
     });
 
-    return await pdfDoc.save();
+    return pdfDoc.save();
   }
 }

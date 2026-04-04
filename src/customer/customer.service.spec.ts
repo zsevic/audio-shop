@@ -71,4 +71,10 @@ describe('CustomerService', () => {
       'Uint8Array',
     );
   });
+
+  it('should return the same cached pdf bytes on subsequent calls', async () => {
+    const first = await service.getCustomersPdf();
+    const second = await service.getCustomersPdf();
+    expect(second).toBe(first);
+  });
 });
