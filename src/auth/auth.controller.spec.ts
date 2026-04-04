@@ -5,47 +5,44 @@ import { AuthService } from './auth.service';
 
 describe('AuthController', () => {
   let controller: AuthController;
-
-  const signupResult = {
-    employeeId: 1,
-    email: 'a@b.com',
-    firstName: 'Jane',
-    lastName: 'Doe',
-  };
-
-  const loginResult = { accessToken: 'jwt' };
+  const signup = jest.fn();
+  const login = jest.fn();
 
   beforeEach(async () => {
+    signup.mockResolvedValue({
+      employeeId: 1,
+      email: 'a@b.com',
+      firstName: 'Jane',
+      lastName: 'Doe',
+    });
+    login.mockResolvedValue({ accessToken: 'jwt' });
+
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AuthController],
-    })
-      .useMocker((token) => {
-        if (token === AuthService) {
-          return {
-            signup: jest.fn().mockResolvedValue(signupResult),
-            login: jest.fn().mockResolvedValue(loginResult),
-          };
-        }
-      })
-      .compile();
+      providers: [{ provide: AuthService, useValue: { signup, login } }],
+    }).compile();
 
     controller = module.get(AuthController);
   });
 
-  it('returns created employee payload from AuthService', async () => {
+  it('signup calls AuthService.signup', async () => {
     const dto = {
       email: 'a@b.com',
-      password: 'Str0ng!',
+      password: 'Default1!',
       firstName: 'Jane',
       lastName: 'Doe',
     };
 
-    await expect(controller.signup(dto)).resolves.toEqual(signupResult);
+    await controller.signup(dto);
+
+    expect(signup).toHaveBeenCalledWith(dto);
   });
 
-  it('returns accessToken from AuthService on login', async () => {
-    await expect(
-      controller.login({ email: 'a@b.com', password: 'x' }),
-    ).resolves.toEqual(loginResult);
+  it('login calls AuthService.login', async () => {
+    const dto = { email: 'a@b.com', password: 'Default1!' };
+
+    await controller.login(dto);
+
+    expect(login).toHaveBeenCalledWith(dto);
   });
 });
