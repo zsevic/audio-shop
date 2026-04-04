@@ -12,6 +12,45 @@ Before going through both levels' requirements, it's worth mentioning two things
 
 ![ER diagram](./er-diagram.png)
 
+## For reviewers
+
+Short guide for checking this submission against the code test.
+
+### What was delivered
+
+| Area | Notes |
+|------|--------|
+| **Level 1** | `POST /auth/signup`, `POST /auth/login` (JWT field `accessToken`), password rules on signup, migration + default password for pre-seeded employees, JWT-protected `GET /tracks`, OpenAPI (Swagger) at `/api`, unit + e2e tests. |
+| **Level 2** | Optimized `GET /customers/:id/tracks` and `GET /customers/pdf`; committed Artillery **`before.json`** and **`after.json`** (compare `http.response_time.median`); production-oriented [`Dockerfile`](./Dockerfile). |
+
+### Quick local verification
+
+1. `npm install` and `npx prisma generate`
+2. `docker compose up -d`, then `npx db-migrate up` and `npm run db:seed` (use DB password from `.env` when prompted)
+3. `npm run test` and `npm run test:e2e`
+4. `npm run start:dev` — open **http://localhost:3000/api** (Authorize with `Bearer <accessToken>` from login)
+
+### Level 2: optimizations and benchmarks
+
+- **`GET /customers/pdf`:** In-memory cache of the generated PDF (static customer list + font); first request pays generation cost, later requests reuse bytes.
+- **`GET /customers/:id/tracks`:** Loads tracks via `InvoiceLine` filtered by customer instead of a deep `Customer` → `Invoice` → `InvoiceLine` graph; `ParseIntPipe` on `:id`.
+- **Load reports:** `before.json` = baseline, `after.json` = after changes. View charts: `npx artillery report before.json -o before.html` (same for `after.json`). No horizontal scaling or external services - optimizations are in-app only.
+
+### Docker
+
+```bash
+docker build -t audio-shop .
+docker run --rm -p 3000:3000 --env-file .env audio-shop
+```
+
+- Postgres must be reachable from the container (e.g. `host.docker.internal` in `DATABASE_URL` on Docker Desktop when DB runs on the host).
+- In `.env`, **`DATABASE_URL` must not be wrapped in quotes** when using `--env-file`, or Docker can pass the quotes into the process and Prisma will reject the URL.
+- Image uses **Node 18 on Debian Bullseye (slim)** because **Prisma 3** ships engines for **OpenSSL 1.1**; Debian Bookworm (OpenSSL 3) does not match those binaries without upgrading Prisma.
+
+### Seeded employee (for manual / e2e checks)
+
+After migrations, Chinook seed includes employee **`andrew@chinookcorp.com`** with default password **`Default1!`** (see migration SQL under `migrations/`).
+
 ## Requirements
 
 ### Level 1
@@ -148,8 +187,8 @@ $ npm run test:e2e
 # test coverage
 $ npm run test:cov
 
-# load tests - app should run on localhost:3000 before runing the load test
-$ npm run test:load -- -o <load_test_report_filename.json (i.e before.json)>
+# load tests — app must be running on localhost:3000
+$ npm run test:load -- -o after.json
 ```
 
 ## Credits
