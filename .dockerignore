@@ -1,0 +1,16 @@
+node_modules
+dist
+coverage
+.git
+.gitignore
+*.md
+.env
+.env.*
+test
+**/*.spec.ts
+.artillery
+before.json
+after.json
+*.log
+.vscode
+.idea
